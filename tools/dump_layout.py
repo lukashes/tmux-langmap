@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Dump macOS keyboard layout mappings via Carbon UCKeyTranslate.
+
+Prints, for each physical ANSI key, the character it produces in a given
+layout at shift level 0 and 1. Used to build layout .map files.
+"""
+import ctypes
+import sys
+from ctypes import (POINTER, byref, c_bool, c_char_p, c_long, c_uint8,
+                    c_uint16, c_uint32, c_ulong, c_void_p, create_string_buffer)
+
+Carbon = ctypes.CDLL('/System/Library/Frameworks/Carbon.framework/Carbon')
+
+Carbon.TISCreateInputSourceList.restype = c_void_p
+Carbon.TISCreateInputSourceList.argtypes = [c_void_p, c_bool]
+Carbon.TISGetInputSourceProperty.restype = c_void_p
+Carbon.TISGetInputSourceProperty.argtypes = [c_void_p, c_void_p]
+Carbon.CFArrayGetCount.restype = c_long
+Carbon.CFArrayGetCount.argtypes = [c_void_p]
+Carbon.CFArrayGetValueAtIndex.restype = c_void_p
+Carbon.CFArrayGetValueAtIndex.argtypes = [c_void_p, c_long]
+Carbon.CFStringGetCString.restype = c_bool
+Carbon.CFStringGetCString.argtypes = [c_void_p, c_char_p, c_long, c_uint32]
+Carbon.CFDataGetBytePtr.restype = c_void_p
+Carbon.CFDataGetBytePtr.argtypes = [c_void_p]
+Carbon.UCKeyTranslate.restype = c_long
+Carbon.UCKeyTranslate.argtypes = [
+    c_void_p, c_uint16, c_uint16, c_uint32, c_uint32, c_uint32,
+    POINTER(c_uint32), c_ulong, POINTER(c_ulong), POINTER(c_uint16)]
+Carbon.LMGetKbdType.restype = c_uint8
+Carbon.LMGetKbdType.argtypes = []
+
+kTISPropertyInputSourceID = c_void_p.in_dll(Carbon, 'kTISPropertyInputSourceID')
+kTISPropertyUnicodeKeyLayoutData = c_void_p.in_dll(Carbon, 'kTISPropertyUnicodeKeyLayoutData')
+kCFStringEncodingUTF8 = 0x08000100
+KBD_TYPE = Carbon.LMGetKbdType()
+
+# ANSI virtual keycodes for keys that differ across layouts (letters + punct)
+ANSI_KEYCODES = [
+    50, 18, 19, 20, 21, 23, 22, 26, 28, 25, 29, 27, 24,   # ` 1..0 - =
+    12, 13, 14, 15, 17, 16, 32, 34, 31, 35, 33, 30, 42,   # qwertyuiop [ ] \
+    0, 1, 2, 3, 5, 4, 38, 40, 37, 41, 39,                 # asdfghjkl ; '
+    6, 7, 8, 9, 11, 45, 46, 43, 47, 44,                    # zxcvbnm , . /
+]
+
+
+def cfstr(cfs):
+    buf = create_string_buffer(512)
+    Carbon.CFStringGetCString(cfs, buf, 512, kCFStringEncodingUTF8)
+    return buf.value.decode()
+
+
+def list_sources():
+    lst = Carbon.TISCreateInputSourceList(None, True)
+    return [Carbon.CFArrayGetValueAtIndex(lst, i)
+            for i in range(Carbon.CFArrayGetCount(lst))]
+
+
+def source_id(src):
+    sid = Carbon.TISGetInputSourceProperty(src, kTISPropertyInputSourceID)
+    return cfstr(sid) if sid else None
+
+
+def layout_ptr(src):
+    data = Carbon.TISGetInputSourceProperty(src, kTISPropertyUnicodeKeyLayoutData)
+    if not data:
+        return None
+    return Carbon.CFDataGetBytePtr(data)
+
+
+def translate(lp, keycode, shift):
+    dead = c_uint32(0)
+    length = c_ulong(0)
+    chars = (c_uint16 * 8)()
+    mod = 2 if shift else 0  # (shiftKey=0x0200) >> 8
+    err = Carbon.UCKeyTranslate(lp, keycode, 0, mod, KBD_TYPE, 1,
+                                byref(dead), 8, byref(length), chars)
+    if err != 0:
+        return '<err>'
+    return ''.join(chr(c) for c in chars[:length.value])
+
+
+def main():
+    if len(sys.argv) == 2 and sys.argv[1] == '--list':
+        for src in list_sources():
+            sid = source_id(src)
+            if sid and layout_ptr(src):
+                print(sid)
+        return
+
+    base_id, target_id = sys.argv[1], sys.argv[2]
+    base = target = None
+    for src in list_sources():
+        sid = source_id(src)
+        if sid == base_id:
+            base = layout_ptr(src)
+        if sid == target_id:
+            target = layout_ptr(src)
+    if not base or not target:
+        sys.exit(f'layout not found: base={bool(base)} target={bool(target)}')
+
+    for kc in ANSI_KEYCODES:
+        row = [translate(base, kc, 0), translate(base, kc, 1),
+               translate(target, kc, 0), translate(target, kc, 1)]
+        print(f'{kc}\t' + '\t'.join(row))
+
+
+if __name__ == '__main__':
+    main()
