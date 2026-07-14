@@ -1,0 +1,51 @@
+bind-key -T copy-mode-vi '№' send-keys -FX search-backward -- "#{copy_cursor_word}"
+bind-key -T copy-mode-vi 'б' send-keys -X jump-reverse
+bind-key -T copy-mode-vi '.' command-prompt -T search -p "(search down)" { send-keys -X search-forward -- "%%" }
+bind-key -T copy-mode-vi 'Ж' command-prompt -p "(goto line)" { send-keys -X goto-line -- "%%" }
+bind-key -T copy-mode-vi 'ж' send-keys -X jump-again
+bind-key -T copy-mode-vi 'Ф' send-keys -X append-selection-and-cancel
+bind-key -T copy-mode-vi 'И' send-keys -X previous-space
+bind-key -T copy-mode-vi 'В' send-keys -X copy-pipe-end-of-line-and-cancel
+bind-key -T copy-mode-vi 'У' send-keys -X next-space-end
+bind-key -T copy-mode-vi 'А' command-prompt -1 -p "(jump backward)" { send-keys -X jump-backward -- "%%" }
+bind-key -T copy-mode-vi 'П' send-keys -X history-bottom
+bind-key -T copy-mode-vi 'Р' send-keys -X top-line
+bind-key -T copy-mode-vi 'О' send-keys -X scroll-down
+bind-key -T copy-mode-vi 'Л' send-keys -X scroll-up
+bind-key -T copy-mode-vi 'Д' send-keys -X bottom-line
+bind-key -T copy-mode-vi 'Ь' send-keys -X middle-line
+bind-key -T copy-mode-vi 'Т' send-keys -X search-reverse
+bind-key -T copy-mode-vi 'З' send-keys -X toggle-position
+bind-key -T copy-mode-vi 'Е' command-prompt -1 -p "(jump to backward)" { send-keys -X jump-to-backward -- "%%" }
+bind-key -T copy-mode-vi 'М' send-keys -X select-line
+bind-key -T copy-mode-vi 'Ц' send-keys -X next-space
+bind-key -T copy-mode-vi 'Ч' send-keys -X set-mark
+bind-key -T copy-mode-vi 'и' send-keys -X previous-word
+bind-key -T copy-mode-vi 'у' send-keys -X next-word-end
+bind-key -T copy-mode-vi 'а' command-prompt -1 -p "(jump forward)" { send-keys -X jump-forward -- "%%" }
+bind-key -T copy-mode-vi 'п' send-keys -X history-top
+bind-key -T copy-mode-vi 'р' send-keys -X cursor-left
+bind-key -T copy-mode-vi 'о' send-keys -X cursor-down
+bind-key -T copy-mode-vi 'л' send-keys -X cursor-up
+bind-key -T copy-mode-vi 'д' send-keys -X cursor-right
+bind-key -T copy-mode-vi 'т' send-keys -X search-again
+bind-key -T copy-mode-vi 'щ' send-keys -X other-end
+bind-key -T copy-mode-vi 'й' send-keys -X cancel
+bind-key -T copy-mode-vi 'к' send-keys -X refresh-from-pane
+bind-key -T copy-mode-vi 'е' command-prompt -1 -p "(jump to forward)" { send-keys -X jump-to-forward -- "%%" }
+bind-key -T copy-mode-vi 'м' send-keys -X rectangle-toggle
+bind-key -T copy-mode-vi 'ц' send-keys -X next-word
+bind-key -T copy-mode-vi 'я' send-keys -X scroll-middle
+bind-key -T copy-mode-vi 'Х' send-keys -X previous-paragraph
+bind-key -T copy-mode-vi 'Ъ' send-keys -X next-paragraph
+bind-key -T copy-mode-vi 'M-ч' send-keys -X jump-to-mark
+bind-key -T copy-mode-vi 'C-и' send-keys -X page-up
+bind-key -T copy-mode-vi 'C-с' send-keys -X cancel
+bind-key -T copy-mode-vi 'C-в' send-keys -X halfpage-down
+bind-key -T copy-mode-vi 'C-у' send-keys -X scroll-down
+bind-key -T copy-mode-vi 'C-а' send-keys -X page-down
+bind-key -T copy-mode-vi 'C-р' send-keys -X cursor-left
+bind-key -T copy-mode-vi 'C-о' send-keys -X copy-pipe-and-cancel
+bind-key -T copy-mode-vi 'C-г' send-keys -X halfpage-up
+bind-key -T copy-mode-vi 'C-м' send-keys -X rectangle-toggle
+bind-key -T copy-mode-vi 'C-н' send-keys -X scroll-up
