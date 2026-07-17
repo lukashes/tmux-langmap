@@ -73,20 +73,30 @@ Reloading your config re-runs the plugin, which is the same thing.
 
 ## Adding a layout
 
+On macOS the map file is generated straight from the system layout data
+(the tool reads it via the Carbon framework, so this part is macOS only):
+
 ```sh
-python3 tools/dump_layout.py --list
-python3 tools/dump_layout.py com.apple.keylayout.ABC com.apple.keylayout.Ukrainian
+make list-layouts                # find your layout's name
+make layout LAYOUT=Ukrainian     # writes layouts/ukrainian.map
 ```
 
-Turn the dump into `<us-char><TAB><ru-char>` lines (drop rows where both
-columns match), save as `layouts/uk.map`, then set
-`@langmap-layouts 'uk'`. See the headers of the shipped maps for the exact
-format.
+Then enable it:
+
+```tmux
+set -g @langmap-layouts 'ukrainian'
+```
+
+Short names expand to `com.apple.keylayout.<name>`; `BASE=` (default `ABC`)
+and `OUT=` override the reference layout and the output path. On other
+systems write the file by hand: `<us-char><TAB><target-char>` per line, both
+cases listed explicitly, identity pairs omitted (see the shipped maps).
 
 ## Development
 
 ```sh
 make test      # golden (awk transform vs fixtures) + integration (isolated tmux server)
+               # + maptool (shipped maps vs live macOS layout data; skipped elsewhere)
 make apply     # apply mirrors to the running tmux server
 make fixtures  # re-capture test fixtures from a clean tmux server
 make lint      # shellcheck over the shell entry points
