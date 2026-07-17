@@ -88,9 +88,12 @@ set -g @langmap-layouts 'ukrainian'
 ```
 
 Short names expand to `com.apple.keylayout.<name>`; `BASE=` (default `ABC`)
-and `OUT=` override the reference layout and the output path. On other
-systems write the file by hand: `<us-char><TAB><target-char>` per line, both
-cases listed explicitly, identity pairs omitted (see the shipped maps).
+and `OUT=` override the reference layout and the output path. Maps are
+generated for the ANSI keyboard type; a few corner keys differ on ISO/JIS
+keyboards, pass `--kbd-type native` to `tools/dump_layout.py` for your
+machine's own type. On other systems write the file by hand:
+`<us-char><TAB><target-char>` per line, both cases listed explicitly,
+identity pairs omitted (see the shipped maps).
 
 ## Development
 

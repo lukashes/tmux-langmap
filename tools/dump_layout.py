@@ -37,7 +37,10 @@ Carbon.LMGetKbdType.argtypes = []
 kTISPropertyInputSourceID = c_void_p.in_dll(Carbon, 'kTISPropertyInputSourceID')
 kTISPropertyUnicodeKeyLayoutData = c_void_p.in_dll(Carbon, 'kTISPropertyUnicodeKeyLayoutData')
 kCFStringEncodingUTF8 = 0x08000100
-KBD_TYPE = Carbon.LMGetKbdType()
+# UCKeyTranslate output depends on the physical keyboard type: e.g. RussianWin
+# maps the backtick key to ё on ANSI (40) but to ] on ISO machines. Pin ANSI
+# for reproducible maps; --kbd-type overrides (see LMGetKbdType for "native").
+KBD_TYPE = 40
 
 # ANSI virtual keycodes for keys that differ across layouts (letters + punct)
 ANSI_KEYCODES = [
@@ -89,7 +92,9 @@ USAGE = '''usage:
   dump_layout.py <base> <target>           5-column dump for eyeball verification
   dump_layout.py --map <base> <target>     ready layouts/*.map file on stdout
 
-Short names expand to com.apple.keylayout.<name>, e.g. ABC, RussianWin.'''
+Short names expand to com.apple.keylayout.<name>, e.g. ABC, RussianWin.
+--kbd-type <n>|native selects the keyboard type (default 40, ANSI); layouts
+map corner keys differently per keyboard type, "native" uses this machine's.'''
 
 
 def expand_id(name):
@@ -111,7 +116,7 @@ def find_layouts(base_id, target_id):
 
 
 def emit_map(base, target, base_id, target_id):
-    print(f'## {target_id} vs {base_id}, ANSI keyboard.')
+    print(f'## {target_id} vs {base_id}, keyboard type {KBD_TYPE} (40 = ANSI).')
     print('## Generated with tools/dump_layout.py --map. Format: '
           '<base-char><TAB><target-char>, identity pairs omitted.')
     print('## Comment lines start with "##". A line starting with a single '
@@ -127,7 +132,15 @@ def emit_map(base, target, base_id, target_id):
 
 
 def main():
+    global KBD_TYPE
     args = sys.argv[1:]
+    if '--kbd-type' in args:
+        i = args.index('--kbd-type')
+        if i + 1 >= len(args):
+            sys.exit(USAGE)
+        val = args[i + 1]
+        KBD_TYPE = Carbon.LMGetKbdType() if val == 'native' else int(val)
+        del args[i:i + 2]
     if args == ['--list']:
         for src in list_sources():
             sid = source_id(src)

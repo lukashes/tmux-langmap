@@ -32,6 +32,7 @@ bind-key -T prefix 'ч' confirm-before -p "kill-pane #P? (y/n)" kill-pane
 bind-key -T prefix 'я' resize-pane -Z
 bind-key -T prefix 'Х' swap-pane -U
 bind-key -T prefix 'Ъ' swap-pane -D
+bind-key -T prefix 'Ë' show-messages
 bind-key -T prefix 'M-т' next-window -a
 bind-key -T prefix 'M-щ' rotate-window -D
 bind-key -T prefix 'M-з' previous-window -a
