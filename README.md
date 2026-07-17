@@ -1,5 +1,7 @@
 # tmux-langmap
 
+[![CI](https://github.com/lukashes/tmux-langmap/actions/workflows/ci.yml/badge.svg)](https://github.com/lukashes/tmux-langmap/actions/workflows/ci.yml)
+
 Makes tmux bindings work from a Cyrillic keyboard layout, like Vim's
 `langmap` option does for Vim. At load the plugin reads your current
 bindings and duplicates each one onto the character the same physical key
