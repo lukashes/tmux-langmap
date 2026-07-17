@@ -50,10 +50,10 @@ are identical between them, so this needs no configuration.
 `@langmap-tables` lists the key tables to mirror. Add `root` if you have
 `bind -n` shortcuts.
 
-## Rescan
+## Apply
 
 Bindings created after the plugin loaded (a later `bind-key`, a plugin listed
-after this one) are not mirrored until a rescan:
+after this one) are not mirrored until you re-apply:
 
 ```tmux
 run-shell ~/.config/tmux/plugins/tmux-langmap/scripts/mirror.sh
@@ -85,7 +85,7 @@ format.
 
 ```sh
 make test      # golden (awk transform vs fixtures) + integration (isolated tmux server)
-make rescan    # apply mirrors to the running tmux server
+make apply     # apply mirrors to the running tmux server
 make fixtures  # re-capture test fixtures from a clean tmux server
 make lint      # shellcheck over the shell entry points
 ```

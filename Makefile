@@ -1,5 +1,5 @@
 .POSIX:
-.PHONY: test test-golden test-integration rescan fixtures lint
+.PHONY: test test-golden test-integration apply fixtures lint
 
 test: test-golden test-integration
 
@@ -10,7 +10,7 @@ test-integration:
 	tests/integration.sh
 
 # apply mirrors to the running tmux server (same as reloading the config)
-rescan:
+apply:
 	scripts/mirror.sh
 
 # re-capture list-keys fixtures from a clean tmux server and regenerate the
