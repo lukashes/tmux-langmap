@@ -81,9 +81,11 @@ columns match), save as `layouts/uk.map`, then set
 `@langmap-layouts 'uk'`. See the headers of the shipped maps for the exact
 format.
 
-## Tests
+## Development
 
 ```sh
-tests/golden.sh       # awk transform against committed fixtures
-tests/integration.sh  # end-to-end on an isolated tmux server
+make test      # golden (awk transform vs fixtures) + integration (isolated tmux server)
+make rescan    # apply mirrors to the running tmux server
+make fixtures  # re-capture test fixtures from a clean tmux server
+make lint      # shellcheck over the shell entry points
 ```
