@@ -50,10 +50,10 @@ are identical between them, so this needs no configuration.
 `@langmap-tables` lists the key tables to mirror. Add `root` if you have
 `bind -n` shortcuts.
 
-## Rescan
+## Apply
 
 Bindings created after the plugin loaded (a later `bind-key`, a plugin listed
-after this one) are not mirrored until a rescan:
+after this one) are not mirrored until you re-apply:
 
 ```tmux
 run-shell ~/.config/tmux/plugins/tmux-langmap/scripts/mirror.sh
@@ -81,9 +81,11 @@ columns match), save as `layouts/uk.map`, then set
 `@langmap-layouts 'uk'`. See the headers of the shipped maps for the exact
 format.
 
-## Tests
+## Development
 
 ```sh
-tests/golden.sh       # awk transform against committed fixtures
-tests/integration.sh  # end-to-end on an isolated tmux server
+make test      # golden (awk transform vs fixtures) + integration (isolated tmux server)
+make apply     # apply mirrors to the running tmux server
+make fixtures  # re-capture test fixtures from a clean tmux server
+make lint      # shellcheck over the shell entry points
 ```
