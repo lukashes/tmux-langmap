@@ -1,13 +1,30 @@
 .POSIX:
-.PHONY: test test-golden test-integration apply fixtures lint
+.PHONY: test test-golden test-integration test-maptool apply fixtures lint layout list-layouts
 
-test: test-golden test-integration
+BASE = ABC
+
+test: test-golden test-integration test-maptool
 
 test-golden:
 	tests/golden.sh
 
 test-integration:
 	tests/integration.sh
+
+test-maptool:
+	tests/maptool.sh
+
+# generate a layout map from macOS layout data, e.g.:
+#   make layout LAYOUT=Ukrainian            -> layouts/ukrainian.map
+#   make layout LAYOUT=Greek OUT=layouts/el.map
+list-layouts:
+	python3 tools/dump_layout.py --list
+
+layout:
+	@[ -n "$(LAYOUT)" ] || { echo 'usage: make layout LAYOUT=<name from list-layouts> [BASE=ABC] [OUT=layouts/<name>.map]'; exit 1; }
+	@out='$(OUT)'; \
+	[ -n "$$out" ] || out="layouts/$$(printf '%s' '$(LAYOUT)' | sed 's/.*\.//' | tr '[:upper:]' '[:lower:]').map"; \
+	python3 tools/dump_layout.py --map '$(BASE)' '$(LAYOUT)' > "$$out" && echo "wrote $$out"
 
 # apply mirrors to the running tmux server (same as reloading the config)
 apply:
@@ -27,4 +44,4 @@ fixtures:
 	done
 
 lint:
-	shellcheck langmap.tmux scripts/mirror.sh tests/golden.sh tests/integration.sh
+	shellcheck langmap.tmux scripts/mirror.sh tests/golden.sh tests/integration.sh tests/maptool.sh
